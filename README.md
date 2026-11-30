@@ -28,6 +28,8 @@ Then read [`docs/writing-extensions.md`](docs/writing-extensions.md).
 |---|---|
 | [`docs/writing-extensions.md`](docs/writing-extensions.md) | The guide: the package, the manifest, permissions, the script API, testing, signing, sharing |
 | [`docs/extensions.md`](docs/extensions.md) | The design: the two kinds of extension, trust, the marketplace, and the router side's protocol |
+| [`docs/router-extensions.md`](docs/router-extensions.md) | Router extensions: programs gllinkd runs on the router; the package, permissions, protocol |
+| [`router/`](router) | `gllink-router-ext`, the Rust SDK for router extensions ([OpenClash](https://github.com/DecKirin/gl-link-openclash), [UU Game Booster](https://github.com/DecKirin/gl-link-uubooster)) |
 | [`extensions/`](extensions) | `Hello.ext`, the smallest whole extension, to read and to start from |
 | `Sources/GLLinkExtensionTesting` | For your extension's own tests: fake routers and a fake network to run its real package against |
 | [`gl-link-glassybattery`](https://github.com/DecKirin/gl-link-glassybattery) | A whole extension in a repository of its own, as yours would be: tests, signing, releases, its marketplace entry |
