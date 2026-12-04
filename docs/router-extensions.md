@@ -1,7 +1,7 @@
 # Writing a router extension
 
 A **router extension** is a program that gllinkd, GL-Link's daemon on the router, runs and
-keeps running. It publishes **entities** (switches, choices, readings, buttons, text) and
+keeps running. It publishes **entities** (switches, choices, readings, buttons, text, links) and
 **cards**; the iPhone and Mac apps and the router's own screen draw them, with no code of the
 extension's in any of them. It's the other kind from the `.ext` scripts that run in the apps
 ([writing-extensions.md](writing-extensions.md)); the design of both is in
@@ -94,7 +94,7 @@ for cmd in commands {
 
 | | |
 |---|---|
-| `initialize {host_api, router: {model, name, firmware}, permissions}` | First; answered with its name and version (the SDK does) |
+| `initialize {host_api, router: {model, name, firmware, luci}, permissions}` | First; answered with its name and version (the SDK does, and keeps `router`: `Rpc::router()`). `luci` is `{http, https}`, LuCI's ports from uhttpd, or null without it |
 | `entity.set {entity, value}` · `entity.press {entity}` | From an app, the screen or a shortcut. Answer within 10 s: `{}`, or an error whose message the app shows. Slow work answers at once and reports through state and status |
 | `ping` | Every 30 s; no answer in 10 s is a crash (the SDK answers) |
 | `shutdown` | Exit within 5 s (the SDK exits) |
@@ -116,7 +116,7 @@ for cmd in commands {
 | `router.uci.show {config}` | `{"section.option": "value"}` as `uci show` (anonymous sections as `@type[n]`), the whole config (before gllinkd of Dec 2026, only what fit in its last 4 KB); null if there's no such config |
 | `router.uci.get {config, section, option}` · `router.uci.set {…, value}` | `set` commits |
 | `router.uci.add {config, type}` · `router.uci.delete {config, section}` | `add` answers the new section's name |
-| `router.service {name, action}` | `start`, `stop`, `restart` or `running` → `{code, output}`, once the script ends (never killed: past 2 minutes, `{code: null, running: true}` and it carries on); `status` → `{running, instances}`, from procd, without the script's lock |
+| `router.service {name, action}` | `start`, `stop`, `restart`, `running`, `enable` or `disable` (whether it starts at boot) → `{code, output}`, once the script ends (never killed: past 2 minutes, `{code: null, running: true}` and it carries on); `status` → `{running, instances, boot}`, from procd and `/etc/rc.d`, without the script's lock |
 | `router.run {path}` | → `{code, output}` (its last 4 KB), once it ends; past 10 minutes `{code: null, running: true}`, never killed |
 | `store.get {key}` · `store.set {key, value}` | 64 KB of its own, kept |
 
@@ -129,6 +129,11 @@ for cmd in commands {
 | `reading` | number, string or null; `unit` ("B/s" is drawn as a speed), `history` | — |
 | `button` | — | pressed |
 | `text` | string or null; `secret` (its value only a hint, never prefilled), `placeholder` | string (empty clears) |
+| `link` | — ; `scheme` (`http`/`https`), `port`, `path` from `/`: a web page on the router, which the apps open at the address they reach it by (on the home network, or the tailnet through their own node) | opened, not set |
+
+Any entity may have a `section` (the heading the apps show it under, "Settings"; the router's
+screen leaves sectioned ones out) and a `detail` (a line under it: what changing it does). A
+kind gllinkd doesn't know leaves out that entity alone.
 
 Any of them: `symbol` (SF Symbol), `confirm` (asked before turning a switch off, pressing, or
 setting text).
