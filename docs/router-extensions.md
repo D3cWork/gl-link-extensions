@@ -113,11 +113,11 @@ for cmd in commands {
 
 | | |
 |---|---|
-| `router.uci.show {config}` | `{"section.option": "value"}` as `uci show` (anonymous sections as `@type[n]`); null if there's no such config |
+| `router.uci.show {config}` | `{"section.option": "value"}` as `uci show` (anonymous sections as `@type[n]`), the whole config (before gllinkd of Dec 2026, only what fit in its last 4 KB); null if there's no such config |
 | `router.uci.get {config, section, option}` · `router.uci.set {…, value}` | `set` commits |
 | `router.uci.add {config, type}` · `router.uci.delete {config, section}` | `add` answers the new section's name |
-| `router.service {name, action}` | `start`, `stop`, `restart` or `running` → `{code, output}` |
-| `router.run {path}` | → `{code, output}` (the last 4 KB); up to 10 minutes |
+| `router.service {name, action}` | `start`, `stop`, `restart` or `running` → `{code, output}`, once the script ends (never killed: past 2 minutes, `{code: null, running: true}` and it carries on); `status` → `{running, instances}`, from procd, without the script's lock |
+| `router.run {path}` | → `{code, output}` (its last 4 KB), once it ends; past 10 minutes `{code: null, running: true}`, never killed |
 | `store.get {key}` · `store.set {key, value}` | 64 KB of its own, kept |
 
 **Entities:**
