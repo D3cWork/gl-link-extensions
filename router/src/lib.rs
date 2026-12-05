@@ -69,6 +69,8 @@ pub struct Rpc {
     out: Mutex<Box<dyn Write + Send>>,
     next: AtomicU64,
     waiting: Waiting,
+    /// What gllinkd said of the router at `initialize`.
+    router: Mutex<Value>,
 }
 
 impl Rpc {
@@ -108,6 +110,7 @@ impl Rpc {
             out: Mutex::new(output),
             next: AtomicU64::new(1),
             waiting: Mutex::new(HashMap::new()),
+            router: Mutex::new(Value::Null),
         });
         let (tx, rx) = mpsc::channel();
         let r = rpc.clone();
@@ -130,6 +133,8 @@ impl Rpc {
             let id = msg.get("id").cloned();
             match msg.get("method").and_then(Value::as_str) {
                 Some("initialize") => {
+                    let router = msg["params"]["router"].clone();
+                    *self.router.lock().expect("router") = router;
                     self.reply(id, Ok(json!({"name": self.name, "version": self.version})))
                 }
                 Some("ping") => self.reply(id, Ok(json!({}))),
@@ -179,6 +184,13 @@ impl Rpc {
             Ok(v) => json!({"jsonrpc": "2.0", "id": id, "result": v}),
             Err(e) => json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32000, "message": e}}),
         });
+    }
+
+    /// The router, as gllinkd described it at `initialize`: `{"model", "name", "firmware",
+    /// "luci": {"http": 8080, "https": 8443} or null}` (`luci` from gllinkd of Dec 2026).
+    /// Null until gllinkd has said, a moment after `start`.
+    pub fn router(&self) -> Value {
+        self.router.lock().expect("router").clone()
     }
 
     /// Answers a set or a press: Err's text is what the app shows.
@@ -267,7 +279,7 @@ mod tests {
     #[test]
     fn answers_gllinkd_and_passes_commands_on() {
         let input = concat!(
-            r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"host_api":1}}"#,
+            r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"host_api":1,"router":{"model":"GL-E5800","luci":{"http":8080,"https":8443}}}}"#,
             "\n",
             r#"{"jsonrpc":"2.0","id":2,"method":"ping"}"#,
             "\n",
@@ -286,6 +298,7 @@ mod tests {
         assert_eq!(got.len(), 2);
         assert!(got[0].is_set() && got[0].entity == "on" && got[0].value == json!(true));
         assert!(got[1].is_press() && got[1].entity == "go" && got[1].value.is_null());
+        assert_eq!(rpc.router()["luci"]["http"], 8080);
         rpc.answer(got[0].id.clone(), Ok(()));
         rpc.answer(got[1].id.clone(), Err("No.".into()));
         let lines = out.lines();
