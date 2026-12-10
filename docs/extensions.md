@@ -423,7 +423,7 @@ those files. A folder can't be downloaded, attached or shared from an iPhone as 
   "summary": "Shows your routers' batteries in GlassyBattery: its menu bar, widgets and your other Macs.",
   "symbol": "battery.75percent",
   "author": "DecKirin",
-  "repo": "https://github.com/DecKirin/gl-link-glassybattery",
+  "repo": "https://github.com/D3cWork/gl-link-glassybattery",
   "platforms": ["macos"],
   "host_api": 1,
   "main": "main.js",
@@ -513,10 +513,10 @@ A `.glext` has its own type too (`com.deckirin.gllink.extension-archive`).
 
 ### The first app extension: GlassyBattery
 
-[`gl-link-glassybattery`](https://github.com/DecKirin/gl-link-glassybattery), for the Mac: an extension in a repository of its own, tested,
+[`gl-link-glassybattery`](https://github.com/D3cWork/gl-link-glassybattery), for the Mac: an extension in a repository of its own, tested,
 signed and shared the way anyone's would be.
 
-[GlassyBattery](https://github.com/DecKirin/AirBattery) lists the batteries around a Mac in
+[GlassyBattery](https://github.com/D3cWork/AirBattery) lists the batteries around a Mac in
 its menu bar, widgets and CLI, and shares them with other Macs. Its **BatteryBridge** API
 (`docs/BatteryBridge.md` there) lets another app on the same Mac add devices. This extension
 puts each router with a battery there. It's an app extension: it reads what the app already has, and needs nothing on the router.
@@ -709,7 +709,7 @@ say which one ("“main.js” is different").
 Where extensions are shared, by me and by anyone: a list in a public repository, and
 Browse Extensions in the apps.
 
-- **Where:** this repository, `DecKirin/gl-link-extensions`. GL-Link's own is private, and
+- **Where:** this repository, `D3cWork/gl-link-extensions`. GL-Link's own is private, and
   so can't serve the list itself. See [`MARKETPLACE.md`](../MARKETPLACE.md).
 - **What it holds:** no code. One entry per extension, pointing at the extension's own public
   repository on GitHub.

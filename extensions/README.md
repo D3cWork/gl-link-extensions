@@ -14,5 +14,5 @@ Extensions → Add from a File. For an iPhone, pack it first: `just build` write
 - **To share one:** the marketplace, [`MARKETPLACE.md`](../MARKETPLACE.md).
 - **The design**, router extensions included: [`docs/extensions.md`](../docs/extensions.md).
 - **Tests:** `Hello.ext` is run by this repository's tests (`swift test`).
-- **A larger one:** [GlassyBattery](https://github.com/DecKirin/gl-link-glassybattery), in a repository of its own, as an extension you
+- **A larger one:** [GlassyBattery](https://github.com/D3cWork/gl-link-glassybattery), in a repository of its own, as an extension you
   share would be.

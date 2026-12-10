@@ -22,7 +22,7 @@ public struct Catalog: Codable, Sendable {
     }
 
     /// Where the app reads the list: this repository.
-    public static let defaultURL = URL(string: "https://raw.githubusercontent.com/DecKirin/gl-link-extensions/main/index.json")!
+    public static let defaultURL = URL(string: "https://raw.githubusercontent.com/D3cWork/gl-link-extensions/main/index.json")!
     /// The marketplace's public key. Its private half signs `index.json` (`gllink-ext market index`).
     /// Fingerprint C59B 2884 D975 2577.
     public static let marketplaceKey = ExtensionPublicKey("05HoqfrR4USWU+rF3zNsj/ud2Uq56rC9mhSyGnzGFKM=")

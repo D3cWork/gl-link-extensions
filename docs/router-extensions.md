@@ -7,8 +7,8 @@ extension's in any of them. It's the other kind from the `.ext` scripts that run
 ([writing-extensions.md](writing-extensions.md)); the design of both is in
 [extensions.md](extensions.md).
 
-GL-Link's own: [OpenClash](https://github.com/DecKirin/gl-link-openclash) and
-[UU Game Booster](https://github.com/DecKirin/gl-link-uubooster). Start from one of them.
+GL-Link's own: [OpenClash](https://github.com/D3cWork/gl-link-openclash) and
+[UU Game Booster](https://github.com/D3cWork/gl-link-uubooster). Start from one of them.
 
 ## The package
 
@@ -76,7 +76,7 @@ last lines). The Rust SDK, [`router/`](../router) (`gllink-router-ext`), does al
 
 ```toml
 [dependencies]
-gllink-router-ext = { git = "https://github.com/DecKirin/gl-link-extensions", tag = "router-sdk-v0.1.0" }
+gllink-router-ext = { git = "https://github.com/D3cWork/gl-link-extensions", tag = "router-sdk-v0.1.0" }
 ```
 
 ```rust

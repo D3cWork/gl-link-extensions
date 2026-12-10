@@ -312,7 +312,7 @@ func run() throws {
         }
         note("Marketplace entry: \(entryFile.path)")
         note("To list it, open a pull request that adds it as entries/\(m.id).json to")
-        note("  https://github.com/DecKirin/gl-link-extensions")
+        note("  https://github.com/D3cWork/gl-link-extensions")
 
     case "market":
         try market()

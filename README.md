@@ -10,7 +10,7 @@ hand them to other software: another app on the device, a web service, a menu ba
 ## Start
 
 ```sh
-git clone https://github.com/DecKirin/gl-link-extensions
+git clone https://github.com/D3cWork/gl-link-extensions
 cd gl-link-extensions
 swift run gllink-ext new Hello        # Hello.ext: a manifest, a script, types for your editor
 swift run gllink-ext run Hello.ext    # runs it here, against sample routers; no app needed
@@ -29,10 +29,10 @@ Then read [`docs/writing-extensions.md`](docs/writing-extensions.md).
 | [`docs/writing-extensions.md`](docs/writing-extensions.md) | The guide: the package, the manifest, permissions, the script API, testing, signing, sharing |
 | [`docs/extensions.md`](docs/extensions.md) | The design: the two kinds of extension, trust, the marketplace, and the router side's protocol |
 | [`docs/router-extensions.md`](docs/router-extensions.md) | Router extensions: programs gllinkd runs on the router; the package, permissions, protocol |
-| [`router/`](router) | `gllink-router-ext`, the Rust SDK for router extensions ([OpenClash](https://github.com/DecKirin/gl-link-openclash), [UU Game Booster](https://github.com/DecKirin/gl-link-uubooster)) |
+| [`router/`](router) | `gllink-router-ext`, the Rust SDK for router extensions ([OpenClash](https://github.com/D3cWork/gl-link-openclash), [UU Game Booster](https://github.com/D3cWork/gl-link-uubooster)) |
 | [`extensions/`](extensions) | `Hello.ext`, the smallest whole extension, to read and to start from |
 | `Sources/GLLinkExtensionTesting` | For your extension's own tests: fake routers and a fake network to run its real package against |
-| [`gl-link-glassybattery`](https://github.com/DecKirin/gl-link-glassybattery) | A whole extension in a repository of its own, as yours would be: tests, signing, releases, its marketplace entry |
+| [`gl-link-glassybattery`](https://github.com/D3cWork/gl-link-glassybattery) | A whole extension in a repository of its own, as yours would be: tests, signing, releases, its marketplace entry |
 | `Sources/gllink-ext` | The tool: `new`, `check`, `run`, `keygen`, `build`, `verify`, `install`, `publish` |
 | `Sources/GLLinkExtensionKit` | What the tool and the GL-Link apps both run: reading and checking packages, signatures, the packed `.glext` form, the script runtime, the marketplace's list |
 | [`MARKETPLACE.md`](MARKETPLACE.md), `entries/`, `index.json` | The marketplace: its rules, one entry per shared extension, and the signed list the app reads |

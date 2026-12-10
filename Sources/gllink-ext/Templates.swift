@@ -64,7 +64,7 @@ enum Templates {
     static let readme = """
     # NAME
 
-    A [GL-Link](https://github.com/DecKirin/gl-link-extensions) extension.
+    A [GL-Link](https://github.com/D3cWork/gl-link-extensions) extension.
 
     ```sh
     gllink-ext check .        # what GL-Link would say about it
