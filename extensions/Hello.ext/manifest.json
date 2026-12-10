@@ -7,7 +7,7 @@
   "symbol": "hand.wave.fill",
   "platforms": ["ios", "macos"],
   "author": "DecKirin",
-  "repo": "https://github.com/DecKirin/gl-link-extensions",
+  "repo": "https://github.com/D3cWork/gl-link-extensions",
   "host_api": 1,
   "main": "main.js",
   "permissions": {

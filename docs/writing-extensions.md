@@ -372,7 +372,7 @@ import PackageDescription
 let package = Package(
     name: "Thing",
     platforms: [.macOS(.v14)],
-    dependencies: [.package(url: "https://github.com/DecKirin/gl-link-extensions", branch: "main")],
+    dependencies: [.package(url: "https://github.com/D3cWork/gl-link-extensions", branch: "main")],
     targets: [
         .testTarget(name: "ThingTests", dependencies: [
             .product(name: "GLLinkExtensionKit", package: "gl-link-extensions"),
@@ -395,7 +395,7 @@ try await eventually("it read again") { context.refreshes == 1 }
 ```
 
 With that dependency, `swift run gllink-ext …` works in your repository too.
-[GlassyBattery](https://github.com/DecKirin/gl-link-glassybattery) is set up this way: its tests run it against a fake BatteryBridge
+[GlassyBattery](https://github.com/D3cWork/gl-link-glassybattery) is set up this way: its tests run it against a fake BatteryBridge
 (registering, icons, updates, Reset Connection).
 
 ## Shipping and updating
@@ -426,7 +426,7 @@ gllink-ext build Thing.ext # Thing-1.0.0.glext, signed
 ### Sharing it in the marketplace
 
 The marketplace is a list in a public repository
-([`DecKirin/gl-link-extensions`](https://github.com/DecKirin/gl-link-extensions)); the app
+([`D3cWork/gl-link-extensions`](https://github.com/D3cWork/gl-link-extensions)); the app
 shows it under Settings → App Extensions → Browse Extensions. It holds no code: each entry
 points at a release in the extension's own repository. Its rules are in
 [`extensions.md`](extensions.md#the-marketplace).
@@ -444,13 +444,13 @@ points at a release in the extension's own repository. Its rules are in
 **To update:** raise `version`, `gllink-ext publish` again, and send the new entry. Installed
 copies show "Update to 1.1.0".
 
-`Hello.ext` is in `extensions/` in this repository; [GlassyBattery](https://github.com/DecKirin/gl-link-glassybattery) has a repository
+`Hello.ext` is in `extensions/` in this repository; [GlassyBattery](https://github.com/D3cWork/gl-link-glassybattery) has a repository
 of its own, as yours will.
 
 ## A worked example: GlassyBattery
 
-[`GlassyBattery.ext`](https://github.com/DecKirin/gl-link-glassybattery), in a repository of its own, puts each router with a battery in
-[GlassyBattery](https://github.com/DecKirin/AirBattery), a Mac menu bar app, through its
+[`GlassyBattery.ext`](https://github.com/D3cWork/gl-link-glassybattery), in a repository of its own, puts each router with a battery in
+[GlassyBattery](https://github.com/D3cWork/AirBattery), a Mac menu bar app, through its
 BatteryBridge API. Its parts, in `main.js`:
 
 | Part | What it shows |
