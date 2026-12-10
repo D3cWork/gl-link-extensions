@@ -2,7 +2,12 @@ name: test
 on: [push, pull_request]
 jobs:
   test:
-    runs-on: macos-latest
+    # GitHub's Apple Silicon runners (macos-latest) are so short of capacity that jobs sat
+    # queued and were cancelled before a step ran. The Intel image has the same macOS 26 and
+    # Xcode. To move without editing this, set the MACOS_RUNNER variable, on the repository or
+    # the D3cWork organisation (Settings > Secrets and variables > Actions > Variables), to
+    # another label, such as macos-latest or a self-hosted runner's.
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26-intel' }}
     steps:
       - uses: actions/checkout@v4
       - name: Tests
