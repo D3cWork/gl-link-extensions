@@ -892,7 +892,8 @@ extension can too (host API 2).
   `placeholder` or `section`, a reading's value, a card's `title`, the status. gllinkd words each
   answer in the language its viewer asked for (`X-GLLink-Lang`), so the app and the router's
   screen can differ. A choice keeps its `options` to be set with and adds `option_labels` to
-  show. Its manifest's `name` and `summary` are looked up too.
+  show. Its manifest's `name` and `summary` are looked up too, and so is the message of a
+  control it refuses (`rpc.answer(id, Err(…))`), which stays plain text.
 - **An app extension** reads its words with `gllink.t(key, ...values)`, in `gllink.locale`, the
   app's language. The apps show its `name` and `summary` in that language where its locales have
   them.
