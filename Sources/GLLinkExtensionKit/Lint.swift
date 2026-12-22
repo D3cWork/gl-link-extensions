@@ -39,6 +39,27 @@ public struct ExtensionLint: Equatable, Sendable {
                 warnings.append("\(m.main): calls \(use.call)…) with no “\(use.permission)” permission in the manifest; the call will fail")
             }
         }
+        // Its languages (host API 2).
+        let locales = package.url.appendingPathComponent("locales")
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: locales.path)) ?? []
+        for file in files.sorted() where !file.hasPrefix(".") {
+            let lang = (file as NSString).deletingPathExtension
+            guard file.hasSuffix(".json"), ExtensionWords.languages.contains(lang) else {
+                warnings.append("locales/\(file): not one of GL-Link’s languages (\(ExtensionWords.languages.joined(separator: ", ")).json); it’s ignored")
+                continue
+            }
+            let object = (try? Data(contentsOf: locales.appendingPathComponent(file)))
+                .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            if object == nil {
+                warnings.append("locales/\(file): isn’t a JSON object from English to \(lang); it’s ignored")
+            }
+        }
+        if !files.isEmpty, m.hostAPI < 2 {
+            warnings.append("manifest.json: it has locales/ with “host_api” 1; set it to 2, which a GL-Link that speaks them needs")
+        }
+        if m.kind == .app, m.hostAPI < 2, let script = try? package.script(), script.contains("gllink.t(") {
+            warnings.append("\(m.main): calls gllink.t(…) with “host_api” 1; set it to 2, or older GL-Link apps fail on it")
+        }
         if m.repo == nil {
             warnings.append("manifest.json: no “repo”; the marketplace lists only extensions with public source on GitHub")
         }

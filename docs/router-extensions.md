@@ -15,6 +15,7 @@ GL-Link's own: [OpenClash](https://github.com/D3cWork/gl-link-openclash) and
 ```
 app.example.thing/
   manifest.json
+  locales/zh-Hans.json   its words in other languages, optional (host API 2)
   bin/aarch64-unknown-linux-musl/thing
   bin/armv7-unknown-linux-musleabihf/thing
 ```
@@ -53,7 +54,7 @@ Flints, Slates) and `armv7-unknown-linux-musleabihf` (the Slate Plus, Cirrus). S
 |---|---|
 | `id` | Reverse-DNS: letters, digits, `.`, `-` |
 | `symbol` | An SF Symbol, for the apps |
-| `host_api` | 1 |
+| `host_api` | 2 to use `t()` (below); 1 if it says only English |
 | `exec` | The program's name in `bin/<target>/` |
 | `memory_mb` | Its limit (default 32); enforced as four times that of address space, 64 MB at least |
 
@@ -137,6 +138,31 @@ kind gllinkd doesn't know leaves out that entity alone.
 
 Any of them: `symbol` (SF Symbol), `confirm` (asked before turning a switch off, pressing, or
 setting text).
+
+## Languages
+
+Its words in GL-Link's other languages go in `locales/<lang>.json` (`zh-Hans`, `zh-Hant`,
+`ja`, `es`, `fr`): an object from each English text it says to the language's.
+
+```json
+{
+  "Mode": "模式",
+  "Rule": "规则",
+  "Running · %@": "运行中 · %@",
+  "%lld nodes": "%lld 个节点"
+}
+```
+
+- **Plain text** (an entity's name, a choice's options, a string value, the status) is looked up
+  as it is: "Mode" shows as "模式" to a viewer in Simplified Chinese.
+- **Text with values** goes as `t(key, args)` in place of the string: `rpc.status_words(t("Running
+  · %@", [t("Rule", [])]))`, `json!({"id": "nodes", "kind": "reading", "name": t("%lld nodes",
+  [json!(12)])})`. Keys use Apple's format specifiers (`%@`, `%lld`, `%1$@`, `%%`); the first
+  number picks a plural form, `{"one": …, "other": …}` in the locale file. Needs `host_api` 2.
+- **A choice** is set with its options as declared; the apps show them in the viewer's language.
+- **gllinkd words each answer** for the app or screen that asked, so two viewers can read it in
+  two languages. Anything without words shows in English.
+- `gllink-ext check` warns about a locale file it can't read.
 
 ## Releasing
 

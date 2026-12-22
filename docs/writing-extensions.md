@@ -146,6 +146,7 @@ A `.ext` is a folder that Finder and Files show as one file (GL-Link declares th
 Name.ext/
   manifest.json        required
   main.js              an app extension's script (the manifest's "main")
+  locales/zh-Hans.json its words in other languages, optional (see "Languages")
   anything else        resources: the script reads them with gllink.resource
 ```
 
@@ -309,6 +310,29 @@ A socket to a host it may not reach closes at once. Each closes when the extensi
 **`console.log`, `.info`, `.warn`, `.error`:** to its log.
 
 **`gllink.app`** → `{platform: "macos" | "ios", bundleID, version}`.
+
+**`gllink.locale`** → the app's language: `"en"`, `"zh-Hans"`, `"zh-Hant"`, `"ja"`, `"es"` or
+`"fr"`, as iOS or macOS chose it for GL-Link.
+
+**`gllink.t(key, ...values)`** → `key`, its English, in that language from
+`locales/<lang>.json`, with `values` filled: `gllink.t("Watching %lld batteries.", 3)`. Keys use
+Apple's format specifiers (`%@`, `%lld`, `%1$@`, `%%`); the first number picks a plural form
+(`{"one": "…", "other": "…"}` in the file). With no words for it: the English, filled. Needs
+`host_api` 2.
+
+### Languages
+
+GL-Link speaks English, Simplified and Traditional Chinese, Japanese, Spanish and French. Write
+the script in English, through `gllink.t`, and put the other languages in `locales/`:
+
+```
+Name.ext/locales/zh-Hans.json
+{"Watching %lld batteries.": "正在关注 %lld 块电池。", "Read Now": "立即读取"}
+```
+
+The apps show the manifest's `name` and `summary` in the app's language too, where the file has
+them. A language you haven't written shows in English. `gllink-ext check` warns about a locale
+file it can't read, and about `gllink.t` with `host_api` 1.
 
 ### Patterns
 

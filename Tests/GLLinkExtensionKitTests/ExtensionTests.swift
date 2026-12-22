@@ -144,6 +144,43 @@ final class RuntimeTests: XCTestCase {
         ext.stop()
     }
 
+    /// Host API 2: a package's words in each language, and gllink.t in its script.
+    func testWordsInEachLanguage() throws {
+        var m = manifest()
+        m["host_api"] = 2
+        let url = try makePackage(m, script: """
+        gllink.status([gllink.locale, gllink.t("%lld batteries", 3), gllink.t("Hello, %@", "Ann")].join("|"));
+        """)
+        try FileManager.default.createDirectory(at: url.appendingPathComponent("locales"), withIntermediateDirectories: true)
+        try #"{"Test":"测试","A test.":"一个测试。","Hello, %@":"你好，%@","%lld batteries":"%lld 块电池"}"#
+            .write(to: url.appendingPathComponent("locales/zh-Hans.json"), atomically: true, encoding: .utf8)
+        try #"{"%lld batteries":{"one":"%lld batterie","other":"%lld batteries"}}"#
+            .write(to: url.appendingPathComponent("locales/fr.json"), atomically: true, encoding: .utf8)
+        let p = try ExtensionPackage(at: url)
+        let w = p.words
+        XCTAssertEqual(w.available, ["zh-Hans", "fr"])
+        XCTAssertEqual(w.say("Test", in: "zh-Hans"), "测试")
+        XCTAssertEqual(w.say("Hello, %@", ["Ann"], in: "zh-Hans"), "你好，Ann")
+        XCTAssertEqual(w.say("%lld batteries", ["1"], count: 1, in: "fr"), "1 batterie")
+        XCTAssertEqual(w.say("%lld batteries", ["0"], count: 0, in: "fr"), "0 batterie")
+        XCTAssertEqual(w.say("%lld batteries", ["2"], count: 2, in: "fr"), "2 batteries")
+        XCTAssertEqual(w.say("Test", in: "ja"), "Test", "no words: its English")
+        XCTAssertEqual(ExtensionWords.language(for: "zh-HK"), "zh-Hant")
+
+        // The tests run in English: the script's words are its English, filled.
+        let ext = ScriptExtension(package: p, context: FakeContext(), network: FakeNetwork(http: { _ in (200, "") }))
+        ext.start()
+        XCTAssertEqual(ext.status, "en|3 batteries|Hello, Ann")
+        ext.stop()
+    }
+
+    func testPermissionsInWordsWithSymbols() {
+        let p = Permissions(routers: [.battery], network: ["127.0.0.1:8080", "api.example.com"])
+        XCTAssertEqual(p.items.map(\.symbol), ["wifi.router", "square.on.square", "network"])
+        XCTAssertEqual(p.descriptions.first, "Read your routers’ names and batteries")
+        XCTAssertEqual(Permissions().items.map(\.symbol), ["lock.shield"])
+    }
+
     func testDoesNotRunARouterExtension() throws {
         let p = try ExtensionPackage(at: makePackage(["id": "com.example.dish", "kind": "router", "name": "Dish",
                                                       "version": "1.0", "host_api": 1, "exec": "dish"],

@@ -12,6 +12,9 @@ import PackageDescription
 //   code the app runs, so what it accepts, the app accepts. `swift run gllink-ext help`.
 let package = Package(
     name: "GLLinkExtensionKit",
+    // The apps' languages (gl-link's docs/localization.md): the kit's own strings are in
+    // Sources/GLLinkExtensionKit/Resources/Localizable.xcstrings.
+    defaultLocalization: "en",
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "GLLinkExtensionKit", targets: ["GLLinkExtensionKit"]),
@@ -19,7 +22,7 @@ let package = Package(
         .executable(name: "gllink-ext", targets: ["gllink-ext"]),
     ],
     targets: [
-        .target(name: "GLLinkExtensionKit"),
+        .target(name: "GLLinkExtensionKit", resources: [.process("Resources")]),
         .target(name: "GLLinkExtensionTesting", dependencies: ["GLLinkExtensionKit"]),
         .executableTarget(name: "gllink-ext", dependencies: ["GLLinkExtensionKit"]),
         .testTarget(name: "GLLinkExtensionKitTests", dependencies: ["GLLinkExtensionKit", "GLLinkExtensionTesting"]),
