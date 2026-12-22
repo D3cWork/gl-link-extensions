@@ -889,7 +889,7 @@ extension can too (host API 2).
   to reorder, `%%` for a percent sign.
 - **A router extension** says plain text, which is looked up as it is, or `{"key", "args"}`
   where a string goes (its SDK's `t()`): an entity's `name`, `detail`, `confirm`,
-  `placeholder`, `section` or string value, a card's `title`, the status. gllinkd words each
+  `placeholder` or `section`, a reading's value, a card's `title`, the status. gllinkd words each
   answer in the language its viewer asked for (`X-GLLink-Lang`), so the app and the router's
   screen can differ. A choice keeps its `options` to be set with and adds `option_labels` to
   show. Its manifest's `name` and `summary` are looked up too.

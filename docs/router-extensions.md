@@ -153,8 +153,9 @@ Its words in GL-Link's other languages go in `locales/<lang>.json` (`zh-Hans`, `
 }
 ```
 
-- **Plain text** (an entity's name, a choice's options, a string value, the status) is looked up
-  as it is: "Mode" shows as "模式" to a viewer in Simplified Chinese.
+- **Plain text** (an entity's name, a choice's options, a reading's value, the status) is looked
+  up as it is: "Mode" shows as "模式" to a viewer in Simplified Chinese. A text entity's value is
+  what someone typed, and isn't.
 - **Text with values** goes as `t(key, args)` in place of the string: `rpc.status_words(t("Running
   · %@", [t("Rule", [])]))`, `json!({"id": "nodes", "kind": "reading", "name": t("%lld nodes",
   [json!(12)])})`. Keys use Apple's format specifiers (`%@`, `%lld`, `%1$@`, `%%`); the first

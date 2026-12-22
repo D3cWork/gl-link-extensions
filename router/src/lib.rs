@@ -44,8 +44,8 @@ pub const HOST_API: u32 = 2;
 /// Text with values, worded in each viewer's language (host API 2): `key` is its English with
 /// Apple's format specifiers (`%@`, `%lld`, `%1$@`, `%%`), looked up in the bundle's
 /// `locales/<lang>.json`; the first number picks a plural form. A value may itself be a `t()`.
-/// It goes anywhere a string would: an entity's `name`, `detail`, `confirm`, `placeholder`,
-/// `section` or string value, a card's `title`, the status.
+/// It goes anywhere a string would: an entity's `name`, `detail`, `confirm`, `placeholder` or
+/// `section`, a reading's value, a card's `title`, the status.
 ///
 /// ```
 /// use gllink_router_ext::{json, t};
