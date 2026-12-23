@@ -872,6 +872,34 @@ gllink_ext::main!(Dish { client: DishClient::new("192.168.100.1:9200") });
 or below. The protocol only grows: new messages and new optional fields. An extension written
 for a newer host shows "Needs a newer router" and doesn't start.
 
+| Host API | gllinkd | Apps | Adds |
+|---|---|---|---|
+| 1 | any with extensions | every | Everything above |
+| 2 | 0.59 and later | with languages | Words in any language (below) |
+
+## Languages
+
+GL-Link speaks English, Simplified and Traditional Chinese, Japanese, Spanish and French, and an
+extension can too (host API 2).
+
+- **`locales/<lang>.json`** in the package or bundle: an object from each English text it uses
+  to the language's, for `zh-Hans`, `zh-Hant`, `ja`, `es` and `fr`. A value is a string, or plural
+  forms (`{"one": …, "other": …}`) picked by the text's first number. English is the keys.
+- **The templates** use Apple's format specifiers: `%@` for a value, `%lld` for a number, `%1$@`
+  to reorder, `%%` for a percent sign.
+- **A router extension** says plain text, which is looked up as it is, or `{"key", "args"}`
+  where a string goes (its SDK's `t()`): an entity's `name`, `detail`, `confirm`,
+  `placeholder` or `section`, a reading's value, a card's `title`, the status. gllinkd words each
+  answer in the language its viewer asked for (`X-GLLink-Lang`), so the app and the router's
+  screen can differ. A choice keeps its `options` to be set with and adds `option_labels` to
+  show. Its manifest's `name` and `summary` are looked up too, and so is the message of a
+  control it refuses (`rpc.answer(id, Err(…))`), which stays plain text.
+- **An app extension** reads its words with `gllink.t(key, ...values)`, in `gllink.locale`, the
+  app's language. The apps show its `name` and `summary` in that language where its locales have
+  them.
+- **Missing words** show in English, so an extension can add languages one at a time.
+- **Permissions** are worded by gllinkd and the apps, not the extension.
+
 ## Threats
 
 | Threat | Answer |

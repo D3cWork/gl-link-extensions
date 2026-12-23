@@ -1,5 +1,5 @@
 //! The SDK for GL-Link **router extensions**: programs that gllinkd runs on the router, one
-//! process each, talking JSON-RPC 2.0 over stdin and stdout, one message a line (host API 1).
+//! process each, talking JSON-RPC 2.0 over stdin and stdout, one message a line (host API 2).
 //! The guide is `docs/router-extensions.md` in this repository.
 //!
 //! ```no_run
@@ -23,6 +23,9 @@
 //! - What the extension asks gllinkd ([`Rpc::request`]) is checked against its manifest's
 //!   permissions: `router.uci.show|get|set|add|delete`, `router.service`, `router.run`,
 //!   `store.get|set`.
+//! - Words in any language (host API 2): the bundle's `locales/<lang>.json` hold what it says,
+//!   keyed by its English, and gllinkd words each answer in the language its viewer asked for.
+//!   Text with values goes as [`t`]: `rpc.status_words(t("%lld nodes", [json!(12)]))`.
 
 use std::collections::HashMap;
 use std::io::{BufRead, Write};
@@ -33,8 +36,27 @@ use std::time::Duration;
 
 pub use serde_json::{json, Map, Value};
 
-/// The host API this SDK speaks; a manifest's `host_api`.
-pub const HOST_API: u32 = 1;
+/// The host API this SDK speaks; a manifest's `host_api`. 2 adds words in any language: a
+/// bundle's `locales/`, and [`t`] where a string goes. gllinkd before 0.59 offers 1, and
+/// refuses an extension that asks for 2.
+pub const HOST_API: u32 = 2;
+
+/// Text with values, worded in each viewer's language (host API 2): `key` is its English with
+/// Apple's format specifiers (`%@`, `%lld`, `%1$@`, `%%`), looked up in the bundle's
+/// `locales/<lang>.json`; the first number picks a plural form. A value may itself be a `t()`.
+/// It goes anywhere a string would: an entity's `name`, `detail`, `confirm`, `placeholder` or
+/// `section`, a reading's value, a card's `title`, the status.
+///
+/// ```
+/// use gllink_router_ext::{json, t};
+/// assert_eq!(
+///     t("Running · %@", [t("Rule", [])]),
+///     json!({"key": "Running · %@", "args": [{"key": "Rule", "args": []}]})
+/// );
+/// ```
+pub fn t(key: &str, args: impl IntoIterator<Item = Value>) -> Value {
+    json!({"key": key, "args": args.into_iter().collect::<Vec<_>>()})
+}
 
 /// A set or a press from gllinkd, to answer with [`Rpc::answer`] once handled.
 #[derive(Debug, Clone, PartialEq)]
@@ -241,9 +263,15 @@ impl Rpc {
         self.notify("cards.declare", cards);
     }
 
-    /// Its status line, as the apps and the screen show it.
+    /// Its status line, as the apps and the screen show it. Plain text is looked up in its
+    /// locales as it is.
     pub fn status(&self, text: &str) {
         self.notify("status", json!({"text": text}));
+    }
+
+    /// Its status line as text with values ([`t`], host API 2).
+    pub fn status_words(&self, words: Value) {
+        self.notify("status", json!({"text": words}));
     }
 }
 

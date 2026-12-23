@@ -148,6 +148,11 @@ enum Templates {
       /** A WebSocket to a host in the manifest's `network`. */
       connect(url: string): GLLinkSocket;
       app: { platform: "ios" | "macos"; bundleID: string; version: string };
+      /** The app's language: "en", "zh-Hans", "zh-Hant", "ja", "es" or "fr" (host API 2). */
+      locale: string;
+      /** `key` in the app's language from its `locales/<lang>.json`, English if it has none,
+       *  with `%@`, `%lld` and `%1$@` filled from `values` (host API 2). */
+      t(key: string, ...values: (string | number)[]): string;
     }
 
     declare const gllink: GLLink;

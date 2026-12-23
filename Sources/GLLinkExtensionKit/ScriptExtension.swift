@@ -18,6 +18,8 @@ import Observation
 /// gllink.show([{title, value}])    // rows under it
 /// gllink.readFile(path)            // text, or null
 /// gllink.resource(path, "base64"?)  // a file in its own package: text (or base64), or null
+/// gllink.locale                    // the app's language: "en", "zh-Hans", "zh-Hant", "ja", "es", "fr"
+/// gllink.t(key, ...values)          // key (its English) in that language, from locales/<lang>.json
 /// gllink.actions([{id, title, role?, confirm?}])  // buttons under it in Settings
 /// gllink.on("action", fn)          // one was tapped: fn(id)
 /// gllink.secrets.get(key) / .set(key, value or null)
@@ -287,6 +289,15 @@ public final class ScriptExtension: Identifiable {
         }
         define("socketClose", socketClose)
 
+        // Its words (host API 2): gllink.locale, gllink.t(key, ...values).
+        let words = package.words
+        let say: @convention(block) (String, [Any]) -> String = { key, values in
+            let count = values.lazy.compactMap { ($0 as? NSNumber).map(\.intValue) }.first
+            return words.say(key, values.map { "\($0)" }, count: count)
+        }
+        define("say", say)
+        native.setObject(ExtensionWords.current, forKeyedSubscript: "locale" as NSString)
+
         native.setObject(["platform": Platform.current.rawValue,
                           "bundleID": Bundle.main.bundleIdentifier ?? "",
                           "version": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""],
@@ -478,6 +489,8 @@ public final class ScriptExtension: Identifiable {
           return socket;
         },
         app: Object.freeze(native.app),
+        locale: native.locale,
+        t: (key, ...values) => native.say(String(key), values),
       });
       native.emit = (name, arg) => {
         for (const fn of handlers[name] || []) {

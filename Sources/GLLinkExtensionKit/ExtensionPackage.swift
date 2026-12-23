@@ -21,7 +21,8 @@ import Foundation
 public struct ExtensionPackage: Sendable {
     public static let pathExtension = "ext"
     /// The extension API this app runs. A package written for a newer one is refused.
-    public static let hostAPI = 1
+    /// 2: words in any language (`locales/`, `gllink.t`); a package written for 1 runs as before.
+    public static let hostAPI = 2
     /// The most a package may hold, all its files together.
     public static let maxSize = 16 << 20
     public static let maxFiles = 2000
@@ -112,10 +113,10 @@ public struct ExtensionPackage: Sendable {
 
     private static func describe(_ error: Error) -> String {
         switch error {
-        case DecodingError.keyNotFound(let key, _): "“\(key.stringValue)” is missing"
+        case DecodingError.keyNotFound(let key, _): String(localized: "“\(key.stringValue)” is missing", bundle: .module)
         case DecodingError.typeMismatch(_, let c), DecodingError.valueNotFound(_, let c):
-            "“\(c.codingPath.map(\.stringValue).joined(separator: "."))” has the wrong kind of value"
-        case DecodingError.dataCorrupted: "it isn’t valid JSON"
+            String(localized: "“\(c.codingPath.map(\.stringValue).joined(separator: "."))” has the wrong kind of value", bundle: .module)
+        case DecodingError.dataCorrupted: String(localized: "it isn’t valid JSON", bundle: .module)
         default: error.localizedDescription
         }
     }
@@ -129,7 +130,10 @@ public struct ExtensionManifest: Codable, Equatable, Sendable {
         /// In GL-Link on one device, while it runs; only that device has it.
         case app
 
-        public var title: String { self == .router ? "Router Extension" : "App Extension" }
+        public var title: String {
+            self == .router ? String(localized: "Router Extension", bundle: .module)
+                : String(localized: "App Extension", bundle: .module)
+        }
     }
 
     /// What it needs elsewhere to be of use.
@@ -235,7 +239,7 @@ public enum Platform: String, Codable, Sendable {
         #endif
     }
 
-    public var title: String { self == .ios ? "iPhone and iPad" : "Mac" }
+    public var title: String { self == .ios ? String(localized: "iPhone and iPad", bundle: .module) : "Mac" }
 }
 
 /// What an extension may reach. Anything not named here, it can't. An app extension uses
@@ -286,33 +290,59 @@ public struct Permissions: Codable, Equatable, Sendable {
     /// What these let it do that `old` didn't, in words: what an update asks for anew.
     public func added(to old: Permissions) -> [String] {
         let before = Set(old.descriptions)
-        return descriptions.filter { !before.contains($0) && $0 != "Nothing beyond itself" }
+        let nothing = String(localized: "Nothing beyond itself", bundle: .module)
+        return descriptions.filter { !before.contains($0) && $0 != nothing }
+    }
+
+    /// One permission, in words in the app's language, with an SF Symbol for it.
+    public struct Item: Equatable, Hashable, Sendable {
+        public var text: String
+        public var symbol: String
     }
 
     /// Each permission in words, for the person to agree to before it's installed.
-    public var descriptions: [String] {
-        var out: [String] = []
+    public var items: [Item] {
+        func say(_ s: String.LocalizationValue) -> String { String(localized: s, bundle: .module) }
+        var out: [Item] = []
         if let routers, !routers.isEmpty {
-            let parts = ["names"] + routers.map { $0 == .battery ? "batteries" : "models" }
-            out.append("Read your routers’ \(parts.formatted(.list(type: .and)))")
+            let models = routers.contains(.model), batteries = routers.contains(.battery)
+            let text = switch (models, batteries) {
+            case (true, true): say("Read your routers’ names, models and batteries")
+            case (false, true): say("Read your routers’ names and batteries")
+            default: say("Read your routers’ names and models")
+            }
+            out.append(Item(text: text, symbol: "wifi.router"))
         }
         for rule in network ?? [] {
-            out.append(NetworkRule(rule)?.isLoopback == true ? "Connect to other apps on this device (\(rule))"
-                                                            : "Connect to \(rule)")
+            out.append(NetworkRule(rule)?.isLoopback == true
+                ? Item(text: say("Connect to other apps on this device (\(rule))"), symbol: "square.on.square")
+                : Item(text: say("Connect to \(rule)"), symbol: "network"))
         }
-        for path in files ?? [] { out.append("Read \(path)") }
-        if let read, !read.isEmpty { out.append("Read the router’s \(read.formatted(.list(type: .and)))") }
-        if let control, !control.isEmpty { out.append("Change the router’s \(control.formatted(.list(type: .and)))") }
-        for host in lan ?? [] { out.append("Connect to \(host) on the router’s network") }
-        for host in internet ?? [] { out.append("Connect to \(host) on the internet") }
-        if let listen { out.append("Accept connections on port \(listen), on the router’s network") }
-        for device in devices ?? [] { out.append("Use \(device) plugged into the router") }
-        if notify == true { out.append("Send you alerts") }
-        if export == true { out.append("See everything GL-Link knows") }
-        if sms == true { out.append("Read your texts") }
-        if out.isEmpty { out.append("Nothing beyond itself") }
+        for path in files ?? [] { out.append(Item(text: say("Read \(path)"), symbol: "doc.text")) }
+        if let read, !read.isEmpty {
+            out.append(Item(text: say("Read the router’s \(read.formatted(.list(type: .and)))"), symbol: "wifi.router"))
+        }
+        if let control, !control.isEmpty {
+            out.append(Item(text: say("Change the router’s \(control.formatted(.list(type: .and)))"),
+                            symbol: "slider.horizontal.3"))
+        }
+        for host in lan ?? [] { out.append(Item(text: say("Connect to \(host) on the router’s network"), symbol: "network")) }
+        for host in internet ?? [] { out.append(Item(text: say("Connect to \(host) on the internet"), symbol: "network")) }
+        if let listen {
+            out.append(Item(text: say("Accept connections on port \(listen), on the router’s network"), symbol: "network"))
+        }
+        for device in devices ?? [] {
+            out.append(Item(text: say("Use \(device) plugged into the router"), symbol: "cable.connector"))
+        }
+        if notify == true { out.append(Item(text: say("Send you alerts"), symbol: "bell")) }
+        if export == true { out.append(Item(text: say("See everything GL-Link knows"), symbol: "eye")) }
+        if sms == true { out.append(Item(text: say("Read your texts"), symbol: "message")) }
+        if out.isEmpty { out.append(Item(text: say("Nothing beyond itself"), symbol: "lock.shield")) }
         return out
     }
+
+    /// Each permission in words, as `items` says them.
+    public var descriptions: [String] { items.map(\.text) }
 }
 
 /// One `network` entry: a host, or "*." and a domain, with a port or any.
@@ -371,19 +401,19 @@ public enum ExtensionError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .notAPackage: "That isn’t a GL-Link extension (a .ext package)."
-        case .noManifest: "The extension has no manifest.json."
-        case .badManifest(let why): "The extension’s manifest is wrong: \(why)."
-        case .noScript(let main): "The extension’s script, \(main), is missing."
-        case .newerHost: "This extension needs a newer GL-Link."
-        case .notForThisPlatform(let p): "This extension is for the \(p.map(\.title).formatted(.list(type: .or)))."
-        case .badFile(let path, let why): "The extension can’t hold “\(path)”: \(why)."
-        case .tooLarge: "The extension is too large: more than 16 MB, or more than 2,000 files."
-        case .badSignature(let why): "The extension was changed after it was signed: \(why)."
-        case .badArchive(let why): "That file isn’t a packed GL-Link extension: \(why)."
+        case .notAPackage: String(localized: "That isn’t a GL-Link extension (a .ext package).", bundle: .module)
+        case .noManifest: String(localized: "The extension has no manifest.json.", bundle: .module)
+        case .badManifest(let why): String(localized: "The extension’s manifest is wrong: \(why).", bundle: .module)
+        case .noScript(let main): String(localized: "The extension’s script, \(main), is missing.", bundle: .module)
+        case .newerHost: String(localized: "This extension needs a newer GL-Link.", bundle: .module)
+        case .notForThisPlatform(let p): String(localized: "This extension is for the \(p.map(\.title).formatted(.list(type: .or))).", bundle: .module)
+        case .badFile(let path, let why): String(localized: "The extension can’t hold “\(path)”: \(why).", bundle: .module)
+        case .tooLarge: String(localized: "The extension is too large: more than 16 MB, or more than 2,000 files.", bundle: .module)
+        case .badSignature(let why): String(localized: "The extension was changed after it was signed: \(why).", bundle: .module)
+        case .badArchive(let why): String(localized: "That file isn’t a packed GL-Link extension: \(why).", bundle: .module)
         case .otherPublisher(let name):
             "This “\(name)” isn’t from the publisher of the one installed. If you trust it, remove the installed one first, then install this."
-        case .catalog(let why): "The extension catalog can’t be used: \(why)."
+        case .catalog(let why): String(localized: "The extension catalog can’t be used: \(why).", bundle: .module)
         case .routerExtension(let name):
             "“\(name)” is a router extension: it runs on a router, and every device paired with that router shows it. It isn’t installed in the app; see a router’s Extensions page in Settings."
         }
